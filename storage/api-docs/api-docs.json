@@ -1,0 +1,2328 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Laravel CRUD API",
+        "description": "API documentation for Laravel CRUD application",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:3002/api",
+            "description": "Local API Server"
+        }
+    ],
+    "paths": {
+        "/auth/register": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Register a new user",
+                "description": "Create a new user account and return JWT access token and refresh token",
+                "operationId": "08136088c4862c313b35d6518bab8d3a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "John Doe"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "User registered successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "user": {
+                                            "type": "object"
+                                        },
+                                        "access_token": {
+                                            "description": "JWT access token",
+                                            "type": "string"
+                                        },
+                                        "refresh_token": {
+                                            "description": "JWT refresh token",
+                                            "type": "string"
+                                        },
+                                        "token_type": {
+                                            "type": "string",
+                                            "example": "jwt"
+                                        },
+                                        "expires_in": {
+                                            "description": "Seconds until token expires",
+                                            "type": "integer",
+                                            "example": 3600
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/auth/login": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Login user",
+                "description": "Authenticate user and return JWT access token and refresh token",
+                "operationId": "99d66635c4992aeaa6aa44ff653d0563",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Login successful",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "user": {
+                                            "type": "object"
+                                        },
+                                        "access_token": {
+                                            "description": "JWT access token",
+                                            "type": "string"
+                                        },
+                                        "refresh_token": {
+                                            "description": "JWT refresh token",
+                                            "type": "string"
+                                        },
+                                        "token_type": {
+                                            "type": "string",
+                                            "example": "jwt"
+                                        },
+                                        "expires_in": {
+                                            "description": "Seconds until token expires",
+                                            "type": "integer",
+                                            "example": 3600
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid credentials"
+                    }
+                }
+            }
+        },
+        "/auth/logout": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Logout user",
+                "description": "Invalidate the current JWT access token",
+                "operationId": "6abf3b64a4bc7838d56346f05a5153af",
+                "responses": {
+                    "200": {
+                        "description": "Logout successful",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Successfully logged out"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/auth/refresh": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Refresh access token",
+                "description": "Use refresh token to get a new JWT access token",
+                "operationId": "e7ab7446393758bb71fd1946a349e500",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "refresh_token"
+                                ],
+                                "properties": {
+                                    "refresh_token": {
+                                        "type": "string",
+                                        "example": "your_refresh_token_here"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Token refreshed successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "access_token": {
+                                            "description": "New JWT access token",
+                                            "type": "string"
+                                        },
+                                        "refresh_token": {
+                                            "description": "New JWT refresh token",
+                                            "type": "string"
+                                        },
+                                        "token_type": {
+                                            "type": "string",
+                                            "example": "jwt"
+                                        },
+                                        "expires_in": {
+                                            "description": "Seconds until token expires",
+                                            "type": "integer",
+                                            "example": 3600
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid or expired refresh token"
+                    }
+                }
+            }
+        },
+        "/auth/user": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Get authenticated user",
+                "description": "Returns the currently authenticated user information",
+                "operationId": "32d03117b496ae02c2543b61438d24ad",
+                "responses": {
+                    "200": {
+                        "description": "User data retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "user": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/cdns": {
+            "get": {
+                "tags": [
+                    "CDNs"
+                ],
+                "summary": "List CDNs",
+                "description": "Get a paginated list of CDNs",
+                "operationId": "8269f01792362725f5aad9e5d0b4d83d",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully retrieved paginated list of CDNs"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "CDNs"
+                ],
+                "summary": "Create a new CDN",
+                "description": "Create a CDN configuration for serving WordPress sites",
+                "operationId": "5f420ac572fbb536218c9742750980a8",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "provider"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Cloudflare CDN"
+                                    },
+                                    "provider": {
+                                        "type": "string",
+                                        "example": "cloudflare"
+                                    },
+                                    "zone_id": {
+                                        "type": "string",
+                                        "example": "abc123xyz",
+                                        "nullable": true
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Primary CDN",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "CDN created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "Cloudflare CDN"
+                                        },
+                                        "provider": {
+                                            "type": "string",
+                                            "example": "cloudflare"
+                                        },
+                                        "zone_id": {
+                                            "type": "string",
+                                            "example": "abc123xyz"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "422": {
+                        "description": "Validation failed - Check request body for required fields and formats"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/cdns/{id}": {
+            "get": {
+                "tags": [
+                    "CDNs"
+                ],
+                "summary": "Get a single CDN",
+                "description": "Retrieve detailed information about a specific CDN",
+                "operationId": "86bba5b61aa649a7d7059a0a5455623e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "CDN ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "CDN details"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "CDN not found or does not belong to you"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "CDNs"
+                ],
+                "summary": "Update a CDN",
+                "description": "Update CDN configuration details",
+                "operationId": "5186262a8ffa407a90088af99456f9dc",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "CDN ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Updated CDN Name",
+                                        "nullable": true
+                                    },
+                                    "provider": {
+                                        "type": "string",
+                                        "example": "fastly",
+                                        "nullable": true
+                                    },
+                                    "zone_id": {
+                                        "type": "string",
+                                        "example": "xyz789",
+                                        "nullable": true
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Updated description",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "CDN updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "Updated CDN Name"
+                                        },
+                                        "provider": {
+                                            "type": "string",
+                                            "example": "fastly"
+                                        },
+                                        "zone_id": {
+                                            "type": "string",
+                                            "example": "xyz789"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "CDN not found or does not belong to you"
+                    },
+                    "422": {
+                        "description": "Validation failed - Check request body for required fields and formats"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "CDNs"
+                ],
+                "summary": "Delete a CDN",
+                "description": "Delete a CDN configuration (sites will have cdn_id set to null)",
+                "operationId": "bdc6b1d2eccbef18752f7a54982eacdf",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "CDN ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "CDN deleted successfully"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "CDN not found or does not belong to you"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/cdn-credentials": {
+            "get": {
+                "tags": [
+                    "CDN Credentials"
+                ],
+                "summary": "List CDN credentials",
+                "description": "Get a paginated list of CDN credentials",
+                "operationId": "c304a14a5a80c1bb3e6b6d13783f7bc1",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully retrieved paginated list of CDN credentials"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "CDN Credentials"
+                ],
+                "summary": "Create new CDN credentials",
+                "description": "Create CDN credentials (API key and secret)",
+                "operationId": "06bdb67968e6bc4a7014489389197e02",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "cdn_id",
+                                    "api_key",
+                                    "api_secret"
+                                ],
+                                "properties": {
+                                    "cdn_id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                    },
+                                    "api_key": {
+                                        "type": "string",
+                                        "example": "your-api-key"
+                                    },
+                                    "api_secret": {
+                                        "type": "string",
+                                        "example": "your-api-secret"
+                                    },
+                                    "additional_config": {
+                                        "type": "object",
+                                        "example": {
+                                            "zone_id": "zone123"
+                                        },
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "CDN credentials created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                        },
+                                        "cdn_id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "422": {
+                        "description": "Validation failed - Check required fields: cdn_id (must be your CDN), api_key, api_secret"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/cdn-credentials/{id}": {
+            "get": {
+                "tags": [
+                    "CDN Credentials"
+                ],
+                "summary": "Get a single CDN credential",
+                "description": "Retrieve detailed information about specific CDN credentials",
+                "operationId": "4808de548e123985230be6b064ce0f58",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Resource ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully retrieved CDN credential details (sensitive data hidden)"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "CDN credential not found or does not belong to you"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "CDN Credentials"
+                ],
+                "summary": "Update CDN credentials",
+                "description": "Update CDN credentials",
+                "operationId": "fed11cab05a907fcb5e322f38296f1db",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Resource ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "api_key": {
+                                        "type": "string",
+                                        "example": "updated-api-key",
+                                        "nullable": true
+                                    },
+                                    "api_secret": {
+                                        "type": "string",
+                                        "example": "updated-api-secret",
+                                        "nullable": true
+                                    },
+                                    "additional_config": {
+                                        "type": "object",
+                                        "example": {
+                                            "zone_id": "zone456"
+                                        },
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "CDN credentials updated successfully - Returns updated credential data"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "CDN credential not found or does not belong to you"
+                    },
+                    "422": {
+                        "description": "Validation failed - Check field formats for api_key, api_secret, additional_config"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "CDN Credentials"
+                ],
+                "summary": "Delete CDN credentials",
+                "description": "Delete CDN credentials",
+                "operationId": "f2b8605b5fb15d231507b70a66600f0e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Resource ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "CDN credentials permanently deleted - No content returned"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "CDN credential not found or does not belong to you"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/cdn-credentials/{id}/reveal": {
+            "post": {
+                "tags": [
+                    "CDN Credentials"
+                ],
+                "summary": "Reveal CDN credentials",
+                "description": "Reveal sensitive CDN credentials (rate limited to 10 requests per minute)",
+                "operationId": "2d2e8e00815b5c3b86821955e3995885",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "CDN Credential ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sensitive credentials successfully revealed - Access logged for security audit",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "api_key": {
+                                            "type": "string"
+                                        },
+                                        "api_secret": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "CDN credential not found or does not belong to you"
+                    },
+                    "429": {
+                        "description": "Rate limit exceeded - Maximum 10 reveal requests per minute. Try again later"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/servers": {
+            "get": {
+                "tags": [
+                    "Servers"
+                ],
+                "summary": "List servers",
+                "description": "Get a paginated list of servers",
+                "operationId": "60d655d6dcaafadb85e4c4925bad4e99",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully retrieved paginated list of servers"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Servers"
+                ],
+                "summary": "Create a new server",
+                "description": "Create a server that can host WordPress sites",
+                "operationId": "3a92fedd53d3173cc2484e054d3a1333",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Production Server"
+                                    },
+                                    "ip_address": {
+                                        "type": "string",
+                                        "format": "ipv4",
+                                        "example": "192.168.1.100",
+                                        "nullable": true
+                                    },
+                                    "hostname": {
+                                        "type": "string",
+                                        "example": "server1.example.com",
+                                        "nullable": true
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Main production server",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Server created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "Production Server"
+                                        },
+                                        "ip_address": {
+                                            "type": "string",
+                                            "example": "192.168.1.100"
+                                        },
+                                        "hostname": {
+                                            "type": "string",
+                                            "example": "server1.example.com"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "422": {
+                        "description": "Validation failed - Check request body for required fields and formats"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/servers/{id}": {
+            "get": {
+                "tags": [
+                    "Servers"
+                ],
+                "summary": "Get a single server",
+                "description": "Retrieve detailed information about a specific server",
+                "operationId": "5f98dae141c957da702bcfdf6aed9edb",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Resource ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully retrieved Server details with relationships"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "Server not found or does not belong to you"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Servers"
+                ],
+                "summary": "Update a server",
+                "description": "Update server details",
+                "operationId": "e79dad3698df21ae02206fc508cfed4d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Resource ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Updated Server Name",
+                                        "nullable": true
+                                    },
+                                    "ip_address": {
+                                        "type": "string",
+                                        "format": "ipv4",
+                                        "example": "192.168.1.101",
+                                        "nullable": true
+                                    },
+                                    "hostname": {
+                                        "type": "string",
+                                        "example": "server2.example.com",
+                                        "nullable": true
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Updated description",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Server updated successfully - Returns updated server data",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "Updated Server Name"
+                                        },
+                                        "ip_address": {
+                                            "type": "string",
+                                            "example": "192.168.1.101"
+                                        },
+                                        "hostname": {
+                                            "type": "string",
+                                            "example": "server2.example.com"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "Server not found or does not belong to you"
+                    },
+                    "422": {
+                        "description": "Validation failed - Check request body for required fields and formats"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Servers"
+                ],
+                "summary": "Delete a server",
+                "description": "Delete a server (sites will have server_id set to null)",
+                "operationId": "1ef2197efcbd96e567097b15a36710a6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Resource ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Server permanently deleted - No content returned"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "Server not found or does not belong to you"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/server-credentials": {
+            "get": {
+                "tags": [
+                    "Server Credentials"
+                ],
+                "summary": "List server credentials",
+                "description": "Get a paginated list of server credentials",
+                "operationId": "87a45a429466d796434657153bce7dc8",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of server credentials with pagination"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Server Credentials"
+                ],
+                "summary": "Create new server credentials",
+                "description": "Create server credentials (SSH, FTP, SFTP)",
+                "operationId": "34631650e845d8b9e22141c279c2332c",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "server_id",
+                                    "type"
+                                ],
+                                "properties": {
+                                    "server_id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "ssh",
+                                            "ftp",
+                                            "sftp"
+                                        ],
+                                        "example": "ssh"
+                                    },
+                                    "username": {
+                                        "type": "string",
+                                        "example": "root",
+                                        "nullable": true
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "secret",
+                                        "nullable": true
+                                    },
+                                    "port": {
+                                        "type": "integer",
+                                        "example": 22,
+                                        "nullable": true
+                                    },
+                                    "private_key": {
+                                        "type": "string",
+                                        "example": "-----BEGIN RSA PRIVATE KEY-----...",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Server credentials created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                        },
+                                        "server_id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                        },
+                                        "type": {
+                                            "type": "string",
+                                            "example": "ssh"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/server-credentials/{id}": {
+            "get": {
+                "tags": [
+                    "Server Credentials"
+                ],
+                "summary": "Get a single server credential",
+                "description": "Retrieve detailed information about specific server credentials",
+                "operationId": "18454fd99b65e28d577f96ecec2227cd",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Resource ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Server credential details"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "Server credential not found or does not belong to you"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Server Credentials"
+                ],
+                "summary": "Update server credentials",
+                "description": "Update server credentials",
+                "operationId": "186bed72de65482b02a253516e5b34e5",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Resource ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "ssh",
+                                            "ftp",
+                                            "sftp"
+                                        ],
+                                        "example": "ssh",
+                                        "nullable": true
+                                    },
+                                    "username": {
+                                        "type": "string",
+                                        "example": "admin",
+                                        "nullable": true
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "newsecret",
+                                        "nullable": true
+                                    },
+                                    "port": {
+                                        "type": "integer",
+                                        "example": 2222,
+                                        "nullable": true
+                                    },
+                                    "private_key": {
+                                        "type": "string",
+                                        "example": "-----BEGIN RSA PRIVATE KEY-----...",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Server credentials updated successfully"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "Server credential not found or does not belong to you"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Server Credentials"
+                ],
+                "summary": "Delete server credentials",
+                "description": "Delete server credentials",
+                "operationId": "c01c7f66f0fef43be1c32d8d8594acba",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Resource ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Server credentials deleted successfully"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "Server credential not found or does not belong to you"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/server-credentials/{id}/reveal": {
+            "post": {
+                "tags": [
+                    "Server Credentials"
+                ],
+                "summary": "Reveal server credentials",
+                "description": "Reveal sensitive server credentials (rate limited)",
+                "operationId": "1b371655d12986a840c4463c14108921",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Server Credential ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sensitive credentials successfully revealed - Access logged for security audit"
+                    },
+                    "429": {
+                        "description": "Rate limit exceeded - Maximum 10 reveal requests per minute. Try again later"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/sites": {
+            "get": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "List WordPress sites",
+                "description": "Get a paginated list of WordPress sites",
+                "operationId": "25a759f5d65767a3c78bcbc5a9de2c7f",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully retrieved paginated list of sites"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Create a new WordPress site",
+                "description": "Create a WordPress site with optional WP credentials and admin URL",
+                "operationId": "73917f8e0c43d619d5a89ccb29c37044",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "domain"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "My WordPress Site"
+                                    },
+                                    "domain": {
+                                        "type": "string",
+                                        "example": "example.com"
+                                    },
+                                    "server_id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+                                        "nullable": true
+                                    },
+                                    "cdn_id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "example": "b1ffcc99-9c0b-4ef8-bb6d-6bb9bd380a22",
+                                        "nullable": true
+                                    },
+                                    "wp_version": {
+                                        "type": "string",
+                                        "example": "6.4.2",
+                                        "nullable": true
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "active",
+                                            "inactive",
+                                            "maintenance"
+                                        ],
+                                        "example": "active"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Production website",
+                                        "nullable": true
+                                    },
+                                    "wp_username": {
+                                        "type": "string",
+                                        "example": "admin",
+                                        "nullable": true
+                                    },
+                                    "wp_password": {
+                                        "type": "string",
+                                        "example": "secure_password",
+                                        "nullable": true
+                                    },
+                                    "admin_url": {
+                                        "type": "string",
+                                        "format": "url",
+                                        "example": "https://example.com/wp-admin",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Site created successfully with optional WP credentials and admin URL - Returns new site with generated UUID",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "My WordPress Site"
+                                        },
+                                        "domain": {
+                                            "type": "string",
+                                            "example": "example.com"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "active"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "422": {
+                        "description": "Validation failed - Check request body for required fields and formats"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/sites/{id}": {
+            "get": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Get a single WordPress site",
+                "description": "Retrieve detailed information about a specific WordPress site",
+                "operationId": "1c0751d52897fc0f75aabde90cf6ebdc",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Resource ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully retrieved Site details with server, CDN, and credentials"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "Site not found or does not belong to you"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Update a WordPress site",
+                "description": "Update WordPress site details",
+                "operationId": "a8fe079185a081ad5dfb59bc7d388cdf",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Resource ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Updated Site Name",
+                                        "nullable": true
+                                    },
+                                    "domain": {
+                                        "type": "string",
+                                        "example": "updated-example.com",
+                                        "nullable": true
+                                    },
+                                    "server_id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "example": "c2ffcc99-9c0b-4ef8-bb6d-6bb9bd380a33",
+                                        "nullable": true
+                                    },
+                                    "cdn_id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "example": "d3ffcc99-9c0b-4ef8-bb6d-6bb9bd380a44",
+                                        "nullable": true
+                                    },
+                                    "wp_version": {
+                                        "type": "string",
+                                        "example": "6.5.0",
+                                        "nullable": true
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "active",
+                                            "inactive",
+                                            "maintenance"
+                                        ],
+                                        "nullable": true
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Updated description",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Site updated successfully - Returns updated site data with relationships",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "Updated Site Name"
+                                        },
+                                        "domain": {
+                                            "type": "string",
+                                            "example": "updated-example.com"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "active"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "Site not found or does not belong to you"
+                    },
+                    "422": {
+                        "description": "Validation failed - Check request body for required fields and formats"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Delete a WordPress site",
+                "description": "Delete a WordPress site and all associated credentials",
+                "operationId": "551704ef248f18e0d8cb9cba581d3d55",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Resource ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Site permanently deleted along with related credentials - No content returned"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "Site not found or does not belong to you"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/sites/{id}/check-url": {
+            "post": {
+                "tags": [
+                    "Sites"
+                ],
+                "summary": "Check WP admin URL and login",
+                "description": "Check WordPress admin URL accessibility and optionally verify login with WP credentials. If credential_id is provided, attempts to login to wp-admin. Otherwise, only checks URL reachability.",
+                "operationId": "069fab18a66e9119099ea4b4d70457e2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Site ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "credential_id": {
+                                        "description": "WP Credential ID to use for login test. If not provided, uses first available credential or just checks URL",
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "URL check and login verification results",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "site_id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                        },
+                                        "site_name": {
+                                            "type": "string",
+                                            "example": "My WordPress Site"
+                                        },
+                                        "credential_used": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string",
+                                                    "format": "uuid"
+                                                },
+                                                "username": {
+                                                    "type": "string",
+                                                    "example": "admin"
+                                                }
+                                            },
+                                            "type": "object",
+                                            "nullable": true
+                                        },
+                                        "checks": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "url": {
+                                                        "type": "string",
+                                                        "example": "https://example.com/wp-admin"
+                                                    },
+                                                    "login_url": {
+                                                        "type": "string",
+                                                        "example": "https://example.com/wp-login.php",
+                                                        "nullable": true
+                                                    },
+                                                    "reachable": {
+                                                        "type": "boolean",
+                                                        "example": true
+                                                    },
+                                                    "login_successful": {
+                                                        "description": "Only present when credentials provided",
+                                                        "type": "boolean",
+                                                        "example": true
+                                                    },
+                                                    "message": {
+                                                        "type": "string",
+                                                        "example": "Login successful - Valid credentials"
+                                                    },
+                                                    "status_code": {
+                                                        "type": "integer",
+                                                        "example": 302
+                                                    },
+                                                    "has_auth_cookie": {
+                                                        "type": "boolean",
+                                                        "example": true
+                                                    },
+                                                    "response_time": {
+                                                        "type": "number",
+                                                        "example": 1.234
+                                                    },
+                                                    "checked_at": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "Site not found, no admin URLs configured, or credential not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/wp-credentials": {
+            "get": {
+                "tags": [
+                    "WordPress Credentials"
+                ],
+                "summary": "List WordPress credentials",
+                "description": "Get a paginated list of WordPress admin credentials",
+                "operationId": "5373a8142a8b00c34875848bae0377c0",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of WordPress credentials with pagination"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "WordPress Credentials"
+                ],
+                "summary": "Create new WordPress credentials",
+                "description": "Create WordPress admin credentials",
+                "operationId": "5f5925e1db281e799f6164d371ba6772",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "site_id",
+                                    "username",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "site_id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                    },
+                                    "username": {
+                                        "type": "string",
+                                        "example": "admin"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "secure-password"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "WordPress credentials created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                        },
+                                        "site_id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                                        },
+                                        "username": {
+                                            "type": "string",
+                                            "example": "admin"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/wp-credentials/{id}": {
+            "get": {
+                "tags": [
+                    "WordPress Credentials"
+                ],
+                "summary": "Get a single WordPress credential",
+                "description": "Retrieve detailed information about specific WordPress credentials",
+                "operationId": "18f3ebb03bb1cd20897d4f7a115bb90c",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Resource ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "WordPress credential details"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "WordPress credential not found or does not belong to you"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "WordPress Credentials"
+                ],
+                "summary": "Update WordPress credentials",
+                "description": "Update WordPress admin credentials",
+                "operationId": "0f600f21d89afd2c0db9c8b40d5c6323",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Resource ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "username": {
+                                        "type": "string",
+                                        "example": "newadmin",
+                                        "nullable": true
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "new-secure-password",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "WordPress credentials updated successfully"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "WordPress credential not found or does not belong to you"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "WordPress Credentials"
+                ],
+                "summary": "Delete WordPress credentials",
+                "description": "Delete WordPress admin credentials",
+                "operationId": "3785f4e054b68500cbd490ceaf7afdc7",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Resource ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "WordPress credentials deleted successfully"
+                    },
+                    "401": {
+                        "description": "Authentication required - Invalid or missing Bearer token"
+                    },
+                    "404": {
+                        "description": "WordPress credential not found or does not belong to you"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/wp-credentials/{id}/reveal": {
+            "post": {
+                "tags": [
+                    "WordPress Credentials"
+                ],
+                "summary": "Reveal WP credentials",
+                "description": "Reveal sensitive WordPress credentials (rate limited)",
+                "operationId": "c9df27abb0a08aeba4724a8757455e49",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "WP Credential ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sensitive credentials successfully revealed - Access logged for security audit"
+                    },
+                    "429": {
+                        "description": "Rate limit exceeded - Maximum 10 reveal requests per minute. Try again later"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Authentication",
+            "description": "Authentication"
+        },
+        {
+            "name": "CDNs",
+            "description": "CDNs"
+        },
+        {
+            "name": "CDN Credentials",
+            "description": "CDN Credentials"
+        },
+        {
+            "name": "Servers",
+            "description": "Servers"
+        },
+        {
+            "name": "Server Credentials",
+            "description": "Server Credentials"
+        },
+        {
+            "name": "Sites",
+            "description": "Sites"
+        },
+        {
+            "name": "WordPress Credentials",
+            "description": "WordPress Credentials"
+        }
+    ]
+}
